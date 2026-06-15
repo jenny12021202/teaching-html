@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>向日葵单词消消乐 | 英文配对游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #fbf8e3 0%, #e2f0d3 100%);
+            font-family: 'Segoe UI', 'Comic Neue', 'Chalkboard SE', 'Poppins', 'Arial Rounded', system-ui, sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(253, 250, 225, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 64px;
+            box-shadow: 0 25px 40px rgba(100, 70, 20, 0.2), inset 0 1px 4px rgba(255, 250, 200, 0.9);
+            padding: 20px 28px 35px;
+            border: 2px solid #f3e5a2;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.7rem;
+            background: #fff7da;
+            display: inline-block;
+            padding: 6px 32px;
+            border-radius: 120px;
+            color: #7a5a2e;
+            text-shadow: 3px 3px 0 #f3e2a1;
+            letter-spacing: 2px;
+            box-shadow: inset 0 -2px 0 #dac78a, 0 10px 18px rgba(0,0,0,0.05);
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .top-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            background: #f6efca;
+            padding: 12px 24px;
+            border-radius: 100px;
+            margin: 10px 0 8px;
+            box-shadow: inset 0 1px 4px #fffde7, 0 5px 12px rgba(0,0,0,0.05);
+        }
+
+        .score-timer {
+            display: flex;
+            gap: 28px;
+            background: #fff9e2;
+            padding: 6px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #6f502a;
+            box-shadow: inset 0 0 0 1px #fff8cf, 0 3px 6px rgba(0,0,0,0.05);
+        }
+
+        .score-timer div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-timer span {
+            background: #fef1bc;
+            padding: 0 14px;
+            border-radius: 50px;
+            font-family: monospace;
+            font-size: 1.6rem;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn {
+            background: #fff2cf;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 8px 28px;
+            border-radius: 48px;
+            color: #5f4524;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #cbbd82;
+            transition: 0.07s linear;
+            font-family: inherit;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #cbbd82;
+        }
+
+        .btn-primary {
+            background: #d4e6b0;
+            color: #4a6e1f;
+            box-shadow: 0 5px 0 #9bbd6e;
+        }
+
+        .game-board {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            justify-content: center;
+            margin: 25px 0 15px;
+        }
+
+        .column {
+            flex: 1;
+            min-width: 290px;
+            background: #fff9e9;
+            border-radius: 56px;
+            padding: 20px 16px;
+            box-shadow: inset 0 0 0 2px #fffff0, 0 12px 20px rgba(0,0,0,0.05);
+        }
+
+        .column h3 {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #8f7340;
+            margin-bottom: 18px;
+            font-weight: 600;
+            border-bottom: 2px dashed #d8cb98;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 22px;
+            justify-items: center;
+            align-items: center;
+        }
+
+        .card {
+            background: #fffef5;
+            width: 100%;
+            max-width: 180px;
+            aspect-ratio: 1 / 0.9;
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: #4a6623;
+            border: 3px dashed #bdd494;
+            box-shadow: 8px 10px 14px rgba(0,0,0,0.04);
+            transition: all 0.15s ease;
+            cursor: pointer;
+            background-color: #fffff2;
+            padding: 8px;
+            position: relative;
+        }
+
+        .word-card {
+            font-size: 28px;
+            letter-spacing: 1px;
+        }
+
+        .card-img {
+            width: 78%;
+            height: 78%;
+            object-fit: contain;
+            pointer-events: none;
+            display: block;
+        }
+
+        .card.selected {
+            background: #fee3a0;
+            border: 4px solid #f4b942;
+            transform: scale(0.97);
+            box-shadow: 0 0 0 4px #ffeaad;
+        }
+
+        /* 正确消除动画：放大120%后缩放消失 */
+        .card.eliminate-correct {
+            animation: zoomOutPop 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes zoomOutPop {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            40% {
+                transform: scale(1.2);
+                background: #dbf0b2;
+                opacity: 0.9;
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+                visibility: hidden;
+                display: none;
+            }
+        }
+
+        /* 错误弹回动画 */
+        .card.error-shake {
+            animation: shakeFlash 0.22s ease-in-out 0s 2;
+        }
+
+        @keyframes shakeFlash {
+            0% { transform: translateX(0px); background: #ffe0d0; }
+            25% { transform: translateX(-6px); background: #ffe0d0;}
+            75% { transform: translateX(6px); background: #ffe0d0;}
+            100% { transform: translateX(0px); background: #fffef5; }
+        }
+
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(90, 70, 30, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .modal.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: #fffcf0;
+            border-radius: 60px;
+            padding: 30px 48px;
+            text-align: center;
+            box-shadow: 0 30px 35px rgba(0,0,0,0.2);
+            border: 2px solid #ffe1a0;
+            max-width: 90%;
+        }
+
+        .modal-content h2 {
+            font-size: 2.5rem;
+            color: #cb8b2c;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            font-size: 1.3rem;
+            color: #6f4e26;
+            margin: 12px 0;
+        }
+
+        .modal-btn {
+            margin-top: 20px;
+            background: #dfcfa0;
+            border: none;
+            padding: 10px 32px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4b3a1c;
+            cursor: pointer;
+        }
+
+        /* 烟花canvas */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        @media (max-width: 760px) {
+            .game-container {
+                padding: 16px;
+            }
+            h1 {
+                font-size: 1.8rem;
+                padding: 4px 18px;
+            }
+            .score-timer {
+                font-size: 1rem;
+                gap: 15px;
+                padding: 4px 18px;
+            }
+            .score-timer span {
+                font-size: 1.2rem;
+                min-width: 50px;
+            }
+            .btn {
+                padding: 6px 16px;
+                font-size: 0.9rem;
+            }
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+                gap: 14px;
+            }
+            .card {
+                font-size: 22px;
+            }
+            .word-card {
+                font-size: 22px;
+            }
+            .modal-content h2 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .column {
+                min-width: 250px;
+            }
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #ab954f;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="game-header">
+        <h1>🌻 向日葵单词消消乐 🌻</h1>
+        <div class="top-panel">
+            <div class="score-timer">
+                <div>⭐ 得分 <span id="scoreDisplay">0</span></div>
+                <div>⏱️ 剩余 <span id="timerDisplay">60</span> 秒</div>
+            </div>
+            <div class="btn-group">
+                <button class="btn" id="restartBtn">🔄 重新开始</button>
+                <button class="btn btn-primary" id="startGameBtn">🎮 开始游戏</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-board">
+        <div class="column">
+            <h3>📖 英文单词</h3>
+            <div class="cards-grid" id="wordsGrid"></div>
+        </div>
+        <div class="column">
+            <h3>🖼️ 实物图片</h3>
+            <div class="cards-grid" id="imagesGrid"></div>
+        </div>
+    </div>
+    <footer>✨ 点击单词 → 再点击图片 (或反过来) 配对消除 ✨</footer>
+</div>
+
+<div id="gameModal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalTitle">🎉 恭喜通关</h2>
+        <p id="modalMsg">成功配对所有单词！</p>
+        <button class="modal-btn" id="modalCloseBtn">再来一局</button>
+    </div>
+</div>
+<canvas id="fireworks-canvas"></canvas>
+
+<script>
+    // ---------- 游戏配置 ----------
+    const WORD_SET = ["roots", "seed", "stem", "leaves", "flower", "sunflower"];
+    const TOTAL_PAIRS = 6;
+
+    // 音效
+    let correctSound = null;
+    let errorSound = null;
+    let winSound = null;
+    
+    function initAudio() {
+        try {
+            correctSound = new Audio("bubble.mp3");
+            errorSound = new Audio("error.mp3");
+            winSound = new Audio("win.mp3");
+            // 预加载
+            [correctSound, errorSound, winSound].forEach(s => s && s.load());
+        } catch(e) { console.warn("音频加载失败", e); }
+    }
+    initAudio();
+
+    // 烟花效果
+    let fireworksCtx, fireworksCanvas;
+    function initFireworks() {
+        fireworksCanvas = document.getElementById("fireworks-canvas");
+        fireworksCtx = fireworksCanvas.getContext("2d");
+        resizeFireworks();
+        window.addEventListener("resize", resizeFireworks);
+    }
+    function resizeFireworks() {
+        if (fireworksCanvas) {
+            fireworksCanvas.width = window.innerWidth;
+            fireworksCanvas.height = window.innerHeight;
+        }
+    }
+    function startFireworks() {
+        if (!fireworksCtx) initFireworks();
+        let duration = 2000;
+        let end = Date.now() + duration;
+        let particles = [];
+        function random(min, max) { return Math.random() * (max - min) + min; }
+        function spawnFirework(x, y) {
+            for (let i = 0; i < 42; i++) {
+                let angle = random(0, Math.PI * 2);
+                let speed = random(2, 7);
+                let vx = Math.cos(angle) * speed;
+                let vy = Math.sin(angle) * speed;
+                particles.push({
+                    x: x, y: y, vx: vx, vy: vy, alpha: 1, life: 1,
+                    color: `hsl(${random(30, 70)}, 85%, 60%)`
+                });
+            }
+        }
+        function animate() {
+            if (Date.now() > end) {
+                cancelAnimationFrame(animId);
+                fireworksCtx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+                return;
+            }
+            fireworksCtx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.2;
+                p.life -= 0.018;
+                p.alpha = p.life;
+                if (p.life <= 0 || p.y > fireworksCanvas.height) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                fireworksCtx.globalAlpha = p.alpha;
+                fireworksCtx.fillStyle = p.color;
+                fireworksCtx.fillRect(p.x - 2, p.y - 2, 4, 4);
+            }
+            if (particles.length < 45 && Date.now() < end - 400) {
+                let rx = random(70, fireworksCanvas.width - 70);
+                let ry = random(70, fireworksCanvas.height * 0.7);
+                spawnFirework(rx, ry);
+            }
+            animId = requestAnimationFrame(animate);
+        }
+        let animId = requestAnimationFrame(animate);
+    }
+
+    // 全局游戏变量
+    let wordsData = [];          // { word, matched, element, id }
+    let imagesData = [];         // { word, imgUrl, matched, element }
+    let selectedCard = null;     // { type, index, dom }
+    let score = 0;
+    let timeLeft = 60;
+    let timerInterval = null;
+    let gameActive = false;
+    let gameFinished = false;
+    let matchedCount = 0;
+
+    // DOM 元素
+    const wordsGridDiv = document.getElementById("wordsGrid");
+    const imagesGridDiv = document.getElementById("imagesGrid");
+    const scoreSpan = document.getElementById("scoreDisplay");
+    const timerSpan = document.getElementById("timerDisplay");
+    const restartBtn = document.getElementById("restartBtn");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const modal = document.getElementById("gameModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalMsg = document.getElementById("modalMsg");
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+    // 辅助函数
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function updateScoreUI() {
+        scoreSpan.innerText = score;
+    }
+
+    function updateTimerUI() {
+        timerSpan.innerText = timeLeft;
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function startTimer() {
+        if (timerInterval) stopTimer();
+        timerInterval = setInterval(() => {
+            if (!gameActive || gameFinished) return;
+            if (timeLeft <= 1) {
+                timeLeft = 0;
+                updateTimerUI();
+                gameActive = false;
+                gameFinished = true;
+                stopTimer();
+                showModal("🌱 挑战失败", "时间用完了，向日葵还没有配对完... 重新开始吧～", false);
+            } else {
+                timeLeft--;
+                updateTimerUI();
+            }
+        }, 1000);
+    }
+
+    function clearSelectedHighlight() {
+        if (selectedCard && selectedCard.dom) {
+            selectedCard.dom.classList.remove("selected");
+        }
+        selectedCard = null;
+    }
+
+    // 正确消除
+    function matchSuccess(wordIdx, imgIdx) {
+        wordsData[wordIdx].matched = true;
+        imagesData[imgIdx].matched = true;
+        matchedCount++;
+
+        // 播放正确音效
+        if (correctSound) correctSound.play().catch(e=>console.log);
+
+        // 正确动画：放大120%后消失
+        const wordDom = wordsData[wordIdx].element;
+        const imgDom = imagesData[imgIdx].element;
+        if (wordDom) {
+            wordDom.classList.add("eliminate-correct");
+            setTimeout(() => {
+                if (wordDom) wordDom.style.display = "none";
+            }, 300);
+        }
+        if (imgDom) {
+            imgDom.classList.add("eliminate-correct");
+            setTimeout(() => {
+                if (imgDom) imgDom.style.display = "none";
+            }, 300);
+        }
+
+        // 加分数
+        score += 10;
+        updateScoreUI();
+        clearSelectedHighlight();
+
+        // 胜利判定
+        if (matchedCount === TOTAL_PAIRS) {
+            gameActive = false;
+            gameFinished = true;
+            stopTimer();
+            if (winSound) winSound.play().catch(e=>console.log);
+            startFireworks();
+            showModal("🎉 恭喜挑战成功 🎉", `完美配对所有单词！ 得分: ${score} 分`, true);
+        }
+    }
+
+    // 错误匹配：弹回 + 扣分 + 错误音效
+    function matchError() {
+        if (errorSound) errorSound.play().catch(e=>console.log);
+        score -= 5;
+        updateScoreUI();
+        // 给当前选中的卡片和点击的新卡片添加弹回动画
+        if (selectedCard && selectedCard.dom) {
+            selectedCard.dom.classList.add("error-shake");
+            setTimeout(() => {
+                if (selectedCard && selectedCard.dom) selectedCard.dom.classList.remove("error-shake");
+            }, 300);
+        }
+        clearSelectedHighlight();
+    }
+
+    // 卡片点击核心逻辑
+    function handleCardClick(type, idx, domElement) {
+        if (!gameActive || gameFinished) return;
+
+        // 若卡片已消除则无效
+        if (type === 'word' && wordsData[idx].matched) return;
+        if (type === 'image' && imagesData[idx].matched) return;
+
+        // 情况1: 无选中卡片
+        if (selectedCard === null) {
+            clearSelectedHighlight();
+            selectedCard = { type, index: idx, dom: domElement };
+            domElement.classList.add("selected");
+            return;
+        }
+
+        // 情况2: 已有选中，尝试配对
+        const first = selectedCard;
+        let firstWord, secondWord;
+        let firstIdx, secondIdx;
+
+        if (first.type === 'word' && type === 'image') {
+            firstWord = wordsData[first.index].word;
+            secondWord = imagesData[idx].word;
+            firstIdx = first.index;
+            secondIdx = idx;
+        } else if (first.type === 'image' && type === 'word') {
+            firstWord = imagesData[first.index].word;
+            secondWord = wordsData[idx].word;
+            firstIdx = first.index;
+            secondIdx = idx;
+        } else {
+            // 同侧点击 → 更换选中
+            clearSelectedHighlight();
+            selectedCard = { type, index: idx, dom: domElement };
+            domElement.classList.add("selected");
+            return;
+        }
+
+        // 比较单词是否匹配 (忽略大小写)
+        if (firstWord.toLowerCase() === secondWord.toLowerCase()) {
+            // 防止已经匹配的卡片重复匹配
+            if ((first.type === 'word' && wordsData[firstIdx].matched) ||
+                (first.type === 'image' && imagesData[firstIdx].matched) ||
+                (type === 'word' && wordsData[idx].matched) ||
+                (type === 'image' && imagesData[idx].matched)) {
+                clearSelectedHighlight();
+                return;
+            }
+            let wordIndex, imgIndex;
+            if (first.type === 'word') {
+                wordIndex = firstIdx;
+                imgIndex = secondIdx;
+            } else {
+                wordIndex = secondIdx;
+                imgIndex = firstIdx;
+            }
+            matchSuccess(wordIndex, imgIndex);
+        } else {
+            // 错误匹配，展示弹回，扣分
+            // 同时给新点击的卡片也加弹回动画
+            domElement.classList.add("error-shake");
+            setTimeout(() => domElement.classList.remove("error-shake"), 300);
+            matchError();
+        }
+    }
+
+    // 渲染卡片界面
+    function renderGame() {
+        wordsGridDiv.innerHTML = "";
+        imagesGridDiv.innerHTML = "";
+
+        wordsData.forEach((item, idx) => {
+            const card = document.createElement("div");
+            card.className = "card word-card";
+            if (item.matched) {
+                card.style.display = "none";
+            } else {
+                card.innerText = item.word;
+                card.style.display = "flex";
+            }
+            card.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (!gameActive || gameFinished) return;
+                if (item.matched) return;
+                handleCardClick("word", idx, card);
+            });
+            wordsGridDiv.appendChild(card);
+            item.element = card;
+        });
+
+        imagesData.forEach((item, idx) => {
+            const card = document.createElement("div");
+            card.className = "card";
+            if (item.matched) {
+                card.style.display = "none";
+            } else {
+                const img = document.createElement("img");
+                img.className = "card-img";
+                img.alt = item.word;
+                img.src = item.imgUrl;
+                img.onerror = () => {
+                    img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23e3d6a8'/%3E%3Ctext x='8' y='26' font-size='18' fill='%23755e2e'%3E🌻%3C/text%3E%3C/svg%3E";
+                };
+                card.appendChild(img);
+                card.style.display = "flex";
+            }
+            card.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (!gameActive || gameFinished) return;
+                if (item.matched) return;
+                handleCardClick("image", idx, card);
+            });
+            imagesGridDiv.appendChild(card);
+            item.element = card;
+        });
+    }
+
+    // 完全重置游戏 (随机打乱单词顺序 + 图片顺序)
+    function fullResetGame() {
+        stopTimer();
+        gameActive = false;
+        gameFinished = false;
+        matchedCount = 0;
+        score = 0;
+        timeLeft = 60;
+        updateScoreUI();
+        updateTimerUI();
+        clearSelectedHighlight();
+
+        // 单词列随机顺序
+        let shuffledWords = shuffleArray([...WORD_SET]);
+        // 图片列随机顺序
+        let shuffledImages = shuffleArray([...WORD_SET]);
+
+        wordsData = shuffledWords.map(word => ({
+            word: word,
+            matched: false,
+            element: null
+        }));
+
+        imagesData = shuffledImages.map(word => ({
+            word: word,
+            imgUrl: `./${word}.png`,
+            matched: false,
+            element: null
+        }));
+
+        renderGame();
+    }
+
+    // 开始游戏（激活点击及倒计时）
+    function startGameAction() {
+        if (gameActive) return;
+        if (gameFinished) {
+            fullResetGame();
+        }
+        // 确保所有卡片未全部消除时才能继续，全部消除时重置后再开始
+        if (matchedCount === TOTAL_PAIRS) {
+            fullResetGame();
+        }
+        gameFinished = false;
+        gameActive = true;
+        stopTimer();
+        startTimer();
+    }
+
+    // 重置并进入待开始状态（停止活动）
+    function restartAndIdle() {
+        stopTimer();
+        fullResetGame();
+        gameActive = false;
+        gameFinished = false;
+        clearSelectedHighlight();
+    }
+
+    function showModal(title, msg, isVictory = false) {
+        modalTitle.innerText = title;
+        modalMsg.innerText = msg;
+        modal.classList.add("show");
+        const closeHandler = () => {
+            modal.classList.remove("show");
+            restartAndIdle();
+            modalCloseBtn.removeEventListener("click", closeHandler);
+        };
+        modalCloseBtn.removeEventListener("click", closeHandler);
+        modalCloseBtn.addEventListener("click", closeHandler);
+    }
+
+    // 初始化事件绑定
+    function init() {
+        fullResetGame();
+        startGameBtn.addEventListener("click", () => {
+            if (gameFinished) restartAndIdle();
+            startGameAction();
+        });
+        restartBtn.addEventListener("click", () => {
+            restartAndIdle();
+        });
+        initFireworks();
+    }
+
+    init();
+</script>
+</body>
+</html>
